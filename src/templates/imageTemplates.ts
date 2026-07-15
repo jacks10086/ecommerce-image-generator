@@ -9,19 +9,19 @@ export const IMAGE_TEMPLATES: Record<string, ImageTemplate> = {
   minimal: {
     id: 'minimal',
     name: '简约风',
-    background: '#FFFFFF',
+    background: '#FAFAFA',
     layout: {
-      productImage: { x: 100, y: 100, width: 600, height: 600 },
+      productImage: { x: 100, y: 80, width: 600, height: 600 },
       textStyle: {
         title: {
-          font: '24px "Microsoft YaHei", "PingFang SC", sans-serif',
-          color: '#333333',
-          y: 720
+          font: 'bold 26px "Microsoft YaHei", "PingFang SC", sans-serif',
+          color: '#1A1A1A',
+          y: 700
         },
         subtitle: {
-          font: '18px "Microsoft YaHei", "PingFang SC", sans-serif',
+          font: '16px "Microsoft YaHei", "PingFang SC", sans-serif',
           color: '#666666',
-          y: 760
+          y: 740
         }
       }
     }

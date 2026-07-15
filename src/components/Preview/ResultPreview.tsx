@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Button, Space, message, Empty } from 'antd'
-import { DownloadOutlined, ReloadOutlined, SaveOutlined } from '@ant-design/icons'
+import { DownloadOutlined, ReloadOutlined } from '@ant-design/icons'
 import ImageGallery from './ImageGallery'
 import TextEditor from './TextEditor'
 import { useProductStore } from '../../stores/productStore'
@@ -12,14 +12,17 @@ import './ResultPreview.css'
 
 export default function ResultPreview() {
   const products = useProductStore((state) => state.products)
+  const currentProductId = useProductStore((state) => state.currentProductId)
   const generatedResults = useProductStore((state) => state.generatedResults)
   const setGeneratedResult = useProductStore((state) => state.setGeneratedResult)
 
   const [loading, setLoading] = useState(false)
-  const [currentProductIndex, setCurrentProductIndex] = useState(0)
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>()
 
-  const currentProduct = products[currentProductIndex]
+  // 获取当前商品（优先使用选中的，否则使用第一个）
+  const currentProduct = currentProductId
+    ? products.find(p => p.id === currentProductId)
+    : products[0]
   const currentResult = currentProduct ? generatedResults[currentProduct.id] : null
 
   // 当商品变化时，自动生成结果
@@ -146,6 +149,17 @@ export default function ResultPreview() {
           </Button>
         </Space>
       </div>
+
+      {currentProduct && (
+        <div className="current-product-info">
+          当前商品：<strong>{currentProduct.name}</strong>
+          {products.length > 1 && (
+            <span style={{ color: '#8c8c8c', marginLeft: 8 }}>
+              (点击左侧商品可切换)
+            </span>
+          )}
+        </div>
+      )}
 
       <div className="preview-content">
         {currentResult ? (

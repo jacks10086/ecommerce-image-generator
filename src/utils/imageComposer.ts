@@ -129,11 +129,25 @@ function drawText(
 ) {
   const { textStyle } = template.layout
 
+  // 为简约风模板添加文字背景
+  if (template.id === 'minimal') {
+    // 绘制文字背景区域
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.95)'
+    roundRect(ctx, 50, 695, 700, 60, 8)
+    ctx.fill()
+
+    // 添加阴影效果
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.08)'
+    ctx.shadowBlur = 10
+    ctx.shadowOffsetY = 2
+  }
+
   // 绘制标题
   ctx.font = textStyle.title.font
   ctx.fillStyle = textStyle.title.color
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
+  ctx.shadowColor = 'transparent' // 清除阴影
 
   const titleText = generateTitleText(product)
   wrapText(ctx, titleText, 400, textStyle.title.y, 700, 36)
@@ -145,6 +159,30 @@ function drawText(
     const subtitleText = generateSubtitleText(product)
     ctx.fillText(subtitleText, 400, textStyle.subtitle.y)
   }
+}
+
+/**
+ * 绘制圆角矩形
+ */
+function roundRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  radius: number
+) {
+  ctx.beginPath()
+  ctx.moveTo(x + radius, y)
+  ctx.lineTo(x + width - radius, y)
+  ctx.quadraticCurveTo(x + width, y, x + width, y + radius)
+  ctx.lineTo(x + width, y + height - radius)
+  ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height)
+  ctx.lineTo(x + radius, y + height)
+  ctx.quadraticCurveTo(x, y + height, x, y + height - radius)
+  ctx.lineTo(x, y + radius)
+  ctx.quadraticCurveTo(x, y, x + radius, y)
+  ctx.closePath()
 }
 
 /**
@@ -193,7 +231,34 @@ function drawDecorations(
   template: ImageTemplate,
   product: Product
 ) {
-  const { layout } = template
+  const { layout, id } = template
+
+  // 为简约风模板添加装饰
+  if (id === 'minimal') {
+    // 绘制底部装饰条
+    ctx.fillStyle = '#1890ff'
+    ctx.fillRect(0, 680, 800, 4)
+
+    // 绘制左上角装饰
+    ctx.fillStyle = '#1890ff'
+    ctx.fillRect(0, 0, 4, 100)
+    ctx.fillRect(0, 0, 100, 4)
+
+    // 绘制右下角装饰
+    ctx.fillRect(796, 700, 4, 100)
+    ctx.fillRect(700, 796, 100, 4)
+
+    // 绘制圆形装饰
+    ctx.beginPath()
+    ctx.arc(40, 40, 15, 0, Math.PI * 2)
+    ctx.fillStyle = 'rgba(24, 144, 255, 0.1)'
+    ctx.fill()
+
+    ctx.beginPath()
+    ctx.arc(760, 760, 20, 0, Math.PI * 2)
+    ctx.fillStyle = 'rgba(24, 144, 255, 0.08)'
+    ctx.fill()
+  }
 
   // 绘制促销角标
   if (layout.badge) {
