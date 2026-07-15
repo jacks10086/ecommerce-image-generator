@@ -1,0 +1,13 @@
+.test-data-loader {
+  padding: 16px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border-radius: 8px;
+  margin-bottom: 16px;
+}
+
+.test-hint {
+  margin-top: 12px;
+  font-size: 12px;
+  color: #fff;
+  opacity: 0.9;
+}

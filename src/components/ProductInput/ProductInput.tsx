@@ -4,6 +4,7 @@ import { FormOutlined, UploadOutlined, AppstoreOutlined } from '@ant-design/icon
 import SingleForm from './SingleForm'
 import BatchImport from './BatchImport'
 import ProductList from './ProductList'
+import TestDataLoader from '../TestDataLoader/TestDataLoader'
 import { useProductStore } from '../../stores/productStore'
 import { useLibraryStore, generateMaterialId } from '../../stores/libraryStore'
 import type { Material } from '../../types'
@@ -46,6 +47,9 @@ export default function ProductInput() {
 
   return (
     <div className="product-input">
+      {/* 测试数据加载器 */}
+      <TestDataLoader onLoadComplete={() => message.success('测试数据已加载，请在右侧查看生成结果')} />
+
       <Tabs
         activeKey={activeTab}
         onChange={setActiveTab}
