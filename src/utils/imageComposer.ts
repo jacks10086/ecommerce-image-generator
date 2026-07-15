@@ -23,27 +23,32 @@ export async function composeImage(
       // 1. 绘制背景
       drawBackground(ctx, template)
 
-      // 2. 绘制商品图片
+      // 2. 绘制装饰元素（底层）
+      drawBottomDecorations(ctx, template)
+
+      // 3. 绘制商品图片
       if (product.images.length > 0) {
         const img = new Image()
         img.crossOrigin = 'anonymous'
         img.onload = () => {
           drawProductImage(ctx, img, template.layout.productImage)
+          // 4. 绘制文字（包含文字背景）
           drawText(ctx, product, template)
-          drawDecorations(ctx, template, product)
+          // 5. 绘制装饰元素（顶层）
+          drawTopDecorations(ctx, template, product)
           resolve(canvas.toDataURL('image/png'))
         }
         img.onerror = () => {
           // 如果图片加载失败，继续绘制其他元素
           drawText(ctx, product, template)
-          drawDecorations(ctx, template, product)
+          drawTopDecorations(ctx, template, product)
           resolve(canvas.toDataURL('image/png'))
         }
         img.src = product.images[0]
       } else {
         // 没有图片，只绘制文字
         drawText(ctx, product, template)
-        drawDecorations(ctx, template, product)
+        drawTopDecorations(ctx, template, product)
         resolve(canvas.toDataURL('image/png'))
       }
     } catch (error) {
@@ -120,118 +125,10 @@ function drawProductImage(
 }
 
 /**
- * 绘制文字
+ * 绘制底层装饰元素（在图片和文字之前）
  */
-function drawText(
-  ctx: CanvasRenderingContext2D,
-  product: Product,
-  template: ImageTemplate
-) {
-  const { textStyle } = template.layout
-
-  // 为简约风模板添加文字背景
-  if (template.id === 'minimal') {
-    // 绘制文字背景区域
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.95)'
-    roundRect(ctx, 50, 695, 700, 60, 8)
-    ctx.fill()
-
-    // 添加阴影效果
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.08)'
-    ctx.shadowBlur = 10
-    ctx.shadowOffsetY = 2
-  }
-
-  // 绘制标题
-  ctx.font = textStyle.title.font
-  ctx.fillStyle = textStyle.title.color
-  ctx.textAlign = 'center'
-  ctx.textBaseline = 'middle'
-  ctx.shadowColor = 'transparent' // 清除阴影
-
-  const titleText = generateTitleText(product)
-  wrapText(ctx, titleText, 400, textStyle.title.y, 700, 36)
-
-  // 绘制副标题
-  if (textStyle.subtitle) {
-    ctx.font = textStyle.subtitle.font
-    ctx.fillStyle = textStyle.subtitle.color
-    const subtitleText = generateSubtitleText(product)
-    ctx.fillText(subtitleText, 400, textStyle.subtitle.y)
-  }
-}
-
-/**
- * 绘制圆角矩形
- */
-function roundRect(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  radius: number
-) {
-  ctx.beginPath()
-  ctx.moveTo(x + radius, y)
-  ctx.lineTo(x + width - radius, y)
-  ctx.quadraticCurveTo(x + width, y, x + width, y + radius)
-  ctx.lineTo(x + width, y + height - radius)
-  ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height)
-  ctx.lineTo(x + radius, y + height)
-  ctx.quadraticCurveTo(x, y + height, x, y + height - radius)
-  ctx.lineTo(x, y + radius)
-  ctx.quadraticCurveTo(x, y, x + radius, y)
-  ctx.closePath()
-}
-
-/**
- * 文字自动换行
- */
-function wrapText(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  x: number,
-  y: number,
-  maxWidth: number,
-  lineHeight: number
-) {
-  const chars = text.split('')
-  let line = ''
-  let lineCount = 0
-  const lines: string[] = []
-
-  for (let i = 0; i < chars.length; i++) {
-    const testLine = line + chars[i]
-    const metrics = ctx.measureText(testLine)
-    if (metrics.width > maxWidth && i > 0) {
-      lines.push(line)
-      line = chars[i]
-      lineCount++
-    } else {
-      line = testLine
-    }
-  }
-  lines.push(line)
-
-  // 只显示前2行
-  const displayLines = lines.slice(0, 2)
-  const startY = y - ((displayLines.length - 1) * lineHeight) / 2
-
-  displayLines.forEach((l, index) => {
-    ctx.fillText(l, x, startY + index * lineHeight)
-  })
-}
-
-/**
- * 绘制装饰元素
- */
-function drawDecorations(
-  ctx: CanvasRenderingContext2D,
-  template: ImageTemplate,
-  product: Product
-) {
-  const { layout, id } = template
+function drawBottomDecorations(ctx: CanvasRenderingContext2D, template: ImageTemplate) {
+  const { id } = template
 
   // 为简约风模板添加装饰
   if (id === 'minimal') {
@@ -259,8 +156,92 @@ function drawDecorations(
     ctx.fillStyle = 'rgba(24, 144, 255, 0.08)'
     ctx.fill()
   }
+}
 
-  // 绘制促销角标
+/**
+ * 绘制文字（包含文字背景）
+ */
+function drawText(
+  ctx: CanvasRenderingContext2D,
+  product: Product,
+  template: ImageTemplate
+) {
+  const { textStyle, id } = template.layout
+
+  // 为简约风模板绘制文字背景
+  if (id === 'minimal') {
+    // 先绘制文字背景区域
+    ctx.save()
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.95)'
+    ctx.shadowColor = 'rgba(0, 0, 0, 0.1)'
+    ctx.shadowBlur = 10
+    ctx.shadowOffsetY = 2
+    roundRect(ctx, 50, 690, 700, 70, 8)
+    ctx.fill()
+    ctx.restore()
+  }
+
+  // 重置绘图状态
+  ctx.save()
+
+  // 绘制标题（单行）
+  ctx.font = textStyle.title.font
+  ctx.fillStyle = textStyle.title.color
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+
+  const titleText = generateTitleText(product)
+
+  // 简化：标题只显示一行，超过则截断
+  const truncatedTitle = truncateText(ctx, titleText, 700)
+  ctx.fillText(truncatedTitle, 400, textStyle.title.y)
+
+  // 绘制副标题
+  if (textStyle.subtitle) {
+    ctx.font = textStyle.subtitle.font
+    ctx.fillStyle = textStyle.subtitle.color
+    const subtitleText = generateSubtitleText(product)
+    const truncatedSubtitle = truncateText(ctx, subtitleText, 700)
+    ctx.fillText(truncatedSubtitle, 400, textStyle.subtitle.y)
+  }
+
+  ctx.restore()
+}
+
+/**
+ * 截断文本（超过宽度显示省略号）
+ */
+function truncateText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  maxWidth: number
+): string {
+  let truncated = text
+  const metrics = ctx.measureText(truncated)
+
+  if (metrics.width <= maxWidth) {
+    return truncated
+  }
+
+  // 逐步删除字符直到符合宽度
+  while (ctx.measureText(truncated + '...').width > maxWidth && truncated.length > 0) {
+    truncated = truncated.slice(0, -1)
+  }
+
+  return truncated + '...'
+}
+
+/**
+ * 绘制顶层装饰元素（在文字之后）
+ */
+function drawTopDecorations(
+  ctx: CanvasRenderingContext2D,
+  template: ImageTemplate,
+  product: Product
+) {
+  const { layout } = template
+
+  // 绘制促销角标（确保不被遮挡）
   if (layout.badge) {
     drawBadge(ctx, layout.badge)
   }
@@ -269,6 +250,30 @@ function drawDecorations(
   if (layout.priceTag) {
     drawPriceTag(ctx, layout.priceTag, product)
   }
+}
+
+/**
+ * 绘制圆角矩形
+ */
+function roundRect(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  width: number,
+  height: number,
+  radius: number
+) {
+  ctx.beginPath()
+  ctx.moveTo(x + radius, y)
+  ctx.lineTo(x + width - radius, y)
+  ctx.quadraticCurveTo(x + width, y, x + width, y + radius)
+  ctx.lineTo(x + width, y + height - radius)
+  ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height)
+  ctx.lineTo(x + radius, y + height)
+  ctx.quadraticCurveTo(x, y + height, x, y + height - radius)
+  ctx.lineTo(x, y + radius)
+  ctx.quadraticCurveTo(x, y, x + radius, y)
+  ctx.closePath()
 }
 
 /**

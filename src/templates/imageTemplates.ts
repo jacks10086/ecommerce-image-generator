@@ -33,7 +33,7 @@ export const IMAGE_TEMPLATES: Record<string, ImageTemplate> = {
     name: '促销风',
     background: '#FF6B6B', // 使用纯色背景
     layout: {
-      productImage: { x: 150, y: 120, width: 500, height: 500 },
+      productImage: { x: 150, y: 100, width: 500, height: 480 }, // 调整图片大小和位置
       badge: {
         x: 600,
         y: 30,
@@ -50,12 +50,12 @@ export const IMAGE_TEMPLATES: Record<string, ImageTemplate> = {
         title: {
           font: 'bold 32px "Microsoft YaHei", "PingFang SC", sans-serif',
           color: '#FFFFFF',
-          y: 640
+          y: 650 // 调整到图片下方
         },
         subtitle: {
           font: '20px "Microsoft YaHei", "PingFang SC", sans-serif',
           color: '#FFE66D',
-          y: 690
+          y: 700 // 调整到图片下方
         }
       }
     }
