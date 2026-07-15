@@ -1,0 +1,32 @@
+.image-uploader {
+  margin-bottom: 16px;
+}
+
+.uploader-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #262626;
+}
+
+.uploader-tip {
+  margin-top: 8px;
+  font-size: 12px;
+  color: #8c8c8c;
+}
+
+/* 自定义 Ant Design Upload 组件样式 */
+.image-uploader .ant-upload-list-item-container,
+.image-uploader .ant-upload-select {
+  width: 80px !important;
+  height: 80px !important;
+}
+
+.image-uploader .ant-upload-list-item {
+  padding: 4px;
+}
+
+.image-uploader .ant-upload-list-item-thumbnail {
+  object-fit: cover;
+}

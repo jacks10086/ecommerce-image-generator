@@ -1,0 +1,25 @@
+.batch-import {
+  padding: 0;
+}
+
+.import-result {
+  margin-top: 16px;
+}
+
+.batch-import .ant-alert {
+  margin-bottom: 12px;
+}
+
+.batch-import .ant-alert p {
+  margin-bottom: 4px;
+  font-size: 13px;
+}
+
+.batch-import .ant-alert p:last-child {
+  margin-bottom: 0;
+}
+
+.batch-import .ant-list {
+  max-height: 200px;
+  overflow-y: auto;
+}

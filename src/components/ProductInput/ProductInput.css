@@ -1,0 +1,26 @@
+.product-input {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 自定义 Ant Design Tabs 样式 */
+.product-input .ant-tabs {
+  flex-shrink: 0;
+}
+
+.product-input .ant-tabs-tab {
+  padding: 8px 16px;
+}
+
+.action-bar {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid #e8e8e8;
+  flex-shrink: 0;
+}
+
+.action-bar .ant-checkbox-wrapper {
+  margin-bottom: 12px;
+  display: block;
+}
