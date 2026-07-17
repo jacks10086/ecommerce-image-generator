@@ -23,17 +23,25 @@ const SELLING_POINT_TEMPLATES = [
 ]
 
 /**
+ * 字符串数组去重，保留首次出现顺序
+ */
+export function deduplicateStrings(items: string[]): string[] {
+  return items.filter((t, i, arr) => arr.indexOf(t) === i)
+}
+
+/**
  * 生成文案
  */
 export function generateText(product: Product): {
   titles: string[]
   sellingPoints: string[]
 } {
-  const titles = TITLE_TEMPLATES.map(template =>
-    fillTemplate(template, product)
-  )
-    .filter(t => t.length >= 10 && t.length <= 30)
-    .slice(0, 5) // 最多5个标题
+  const titles = deduplicateStrings(
+    TITLE_TEMPLATES.map(template =>
+      fillTemplate(template, product)
+    )
+      .filter(t => t.length >= 10 && t.length <= 30)
+  ).slice(0, 5) // 最多5个标题
 
   const sellingPoints = SELLING_POINT_TEMPLATES.map(template =>
     fillTemplate(template, product)
