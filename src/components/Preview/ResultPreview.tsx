@@ -40,6 +40,9 @@ export default function ResultPreview() {
 
     setLoading(true)
     try {
+      // 清除旧的生成结果，强制重新生成
+      setGeneratedResult(currentProduct.id, undefined as any)
+
       // 生成图片
       const templateIds = getTemplateList().map(t => t.id)
       const images = await composeImages(currentProduct, templateIds)

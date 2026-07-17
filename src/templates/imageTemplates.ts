@@ -11,17 +11,17 @@ export const IMAGE_TEMPLATES: Record<string, ImageTemplate> = {
     name: '简约风',
     background: '#FAFAFA',
     layout: {
-      productImage: { x: 100, y: 80, width: 600, height: 600 },
+      productImage: { x: 100, y: 80, width: 600, height: 450 }, // 缩小图片高度
       textStyle: {
         title: {
           font: 'bold 26px "Microsoft YaHei", "PingFang SC", sans-serif',
           color: '#1A1A1A',
-          y: 700
+          y: 600 // 和其他模板对齐
         },
         subtitle: {
           font: '16px "Microsoft YaHei", "PingFang SC", sans-serif',
           color: '#666666',
-          y: 740
+          y: 650 // 和其他模板对齐
         }
       }
     }
@@ -31,9 +31,9 @@ export const IMAGE_TEMPLATES: Record<string, ImageTemplate> = {
   promotional: {
     id: 'promotional',
     name: '促销风',
-    background: '#FF6B6B', // 使用纯色背景
+    background: '#FF6B6B',
     layout: {
-      productImage: { x: 150, y: 100, width: 500, height: 480 }, // 调整图片大小和位置
+      productImage: { x: 150, y: 80, width: 500, height: 450 }, // 缩小图片高度
       badge: {
         x: 600,
         y: 30,
@@ -50,12 +50,12 @@ export const IMAGE_TEMPLATES: Record<string, ImageTemplate> = {
         title: {
           font: 'bold 32px "Microsoft YaHei", "PingFang SC", sans-serif',
           color: '#FFFFFF',
-          y: 650 // 调整到图片下方
+          y: 600 // 提高标题位置
         },
         subtitle: {
           font: '20px "Microsoft YaHei", "PingFang SC", sans-serif',
           color: '#FFE66D',
-          y: 700 // 调整到图片下方
+          y: 660 // 提高副标题位置
         }
       }
     }
