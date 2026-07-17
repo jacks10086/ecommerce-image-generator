@@ -1,6 +1,6 @@
-import { useState, useRef } from 'react'
-import { Upload, message, Image } from 'antd'
-import { PlusOutlined, DeleteOutlined } from '@ant-design/icons'
+import { useState } from 'react'
+import { Upload } from 'antd'
+import { PlusOutlined } from '@ant-design/icons'
 import type { UploadFile, UploadProps } from 'antd/es/upload/interface'
 import './ImageUploader.css'
 
@@ -26,8 +26,6 @@ export default function ImageUploader({
       thumbUrl: img
     }))
   )
-  const fileInputRef = useRef<HTMLInputElement>(null)
-
   const getBase64 = (file: File): Promise<string> => {
     return new Promise((resolve, reject) => {
       const reader = new FileReader()
@@ -65,15 +63,6 @@ export default function ImageUploader({
       .filter(file => file.url || file.thumbUrl)
       .map(file => file.url || file.thumbUrl as string)
 
-    onChange?.(images)
-  }
-
-  const handleRemove = (uid: string) => {
-    const newFileList = fileList.filter(file => file.uid !== uid)
-    setFileList(newFileList)
-    const images = newFileList
-      .filter(file => file.url || file.thumbUrl)
-      .map(file => file.url || file.thumbUrl as string)
     onChange?.(images)
   }
 

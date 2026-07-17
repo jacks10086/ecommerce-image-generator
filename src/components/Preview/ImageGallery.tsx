@@ -1,12 +1,11 @@
 import { useState } from 'react'
-import { Image, Card, Radio, Space, Empty, Spin } from 'antd'
-import type { ImageTemplate } from '../../types'
+import { Image, Card, Radio, Empty, Spin } from 'antd'
 import './ImageGallery.css'
 
 interface ImageGalleryProps {
   images: Array<{
     templateId: string
-    templateName: string
+    template: string
     image: string
   }>
   loading?: boolean
@@ -59,7 +58,7 @@ export default function ImageGallery({
               <div className="card-cover">
                 <Image
                   src={item.image}
-                  alt={item.templateName}
+                  alt={item.template}
                   preview={false}
                   onClick={() => handlePreview(item.image)}
                 />
@@ -68,7 +67,7 @@ export default function ImageGallery({
             onClick={() => onTemplateChange?.(item.templateId)}
           >
             <Card.Meta
-              title={item.templateName}
+              title={item.template}
               description={
                 <Radio
                   checked={selectedTemplateId === item.templateId}

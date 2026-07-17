@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import { Input, Button, Space, message, Select, Typography } from 'antd'
-import { CopyOutlined, CheckOutlined } from '@ant-design/icons'
+import { Input, Button, message, Select, Typography } from 'antd'
+import { CopyOutlined } from '@ant-design/icons'
 
 const { TextArea } = Input
 const { Title } = Typography

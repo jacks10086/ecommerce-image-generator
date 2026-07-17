@@ -20,35 +20,36 @@ export async function composeImage(
       canvas.height = 800
       const ctx = canvas.getContext('2d')!
 
+      // 清空画布
+      ctx.clearRect(0, 0, 800, 800)
+
       // 1. 绘制背景
       drawBackground(ctx, template)
 
-      // 2. 绘制装饰元素（底层）
-      drawBottomDecorations(ctx, template)
-
-      // 3. 绘制商品图片
+      // 2. 绘制商品图片
       if (product.images.length > 0) {
         const img = new Image()
         img.crossOrigin = 'anonymous'
         img.onload = () => {
           drawProductImage(ctx, img, template.layout.productImage)
-          // 4. 绘制文字（包含文字背景）
+
+          // 3. 绘制装饰元素
+          drawDecorations(ctx, template)
+
+          // 4. 绘制文字（最后绘制，确保在最上层）
           drawText(ctx, product, template)
-          // 5. 绘制装饰元素（顶层）
-          drawTopDecorations(ctx, template, product)
+
           resolve(canvas.toDataURL('image/png'))
         }
         img.onerror = () => {
-          // 如果图片加载失败，继续绘制其他元素
+          drawDecorations(ctx, template)
           drawText(ctx, product, template)
-          drawTopDecorations(ctx, template, product)
           resolve(canvas.toDataURL('image/png'))
         }
         img.src = product.images[0]
       } else {
-        // 没有图片，只绘制文字
+        drawDecorations(ctx, template)
         drawText(ctx, product, template)
-        drawTopDecorations(ctx, template, product)
         resolve(canvas.toDataURL('image/png'))
       }
     } catch (error) {
@@ -64,10 +65,8 @@ function drawBackground(ctx: CanvasRenderingContext2D, template: ImageTemplate) 
   const { background } = template
 
   if (background.startsWith('linear-gradient')) {
-    // 渐变背景
     drawGradientBackground(ctx, background)
   } else {
-    // 纯色背景
     ctx.fillStyle = background
     ctx.fillRect(0, 0, 800, 800)
   }
@@ -77,7 +76,6 @@ function drawBackground(ctx: CanvasRenderingContext2D, template: ImageTemplate) 
  * 绘制渐变背景
  */
 function drawGradientBackground(ctx: CanvasRenderingContext2D, gradient: string) {
-  // 解析渐变参数（简化版本，只处理简单的线性渐变）
   const colorMatch = gradient.match(/#[A-Fa-f0-9]{6}/g)
   if (colorMatch && colorMatch.length >= 2) {
     const linearGradient = ctx.createLinearGradient(0, 0, 800, 800)
@@ -85,7 +83,7 @@ function drawGradientBackground(ctx: CanvasRenderingContext2D, gradient: string)
     linearGradient.addColorStop(1, colorMatch[1])
     ctx.fillStyle = linearGradient
   } else {
-    ctx.fillStyle = '#FF6B6B' // 默认颜色
+    ctx.fillStyle = '#FF6B6B'
   }
   ctx.fillRect(0, 0, 800, 800)
 }
@@ -100,52 +98,47 @@ function drawProductImage(
 ) {
   const { x, y, width, height } = layout
 
-  // 计算图片缩放和居中
   const imgRatio = img.width / img.height
   const canvasRatio = width / height
 
   let drawWidth, drawHeight, drawX, drawY
 
   if (imgRatio > canvasRatio) {
-    // 图片更宽
     drawWidth = width
     drawHeight = width / imgRatio
     drawX = x
     drawY = y + (height - drawHeight) / 2
   } else {
-    // 图片更高
     drawHeight = height
     drawWidth = height * imgRatio
     drawX = x + (width - drawWidth) / 2
     drawY = y
   }
 
-  // 绘制图片
   ctx.drawImage(img, drawX, drawY, drawWidth, drawHeight)
 }
 
 /**
- * 绘制底层装饰元素（在图片和文字之前）
+ * 绘制装饰元素
  */
-function drawBottomDecorations(ctx: CanvasRenderingContext2D, template: ImageTemplate) {
-  const { id } = template
+function drawDecorations(ctx: CanvasRenderingContext2D, template: ImageTemplate) {
+  const { layout, id } = template
 
-  // 为简约风模板添加装饰
+  // 简约风装饰
   if (id === 'minimal') {
-    // 绘制底部装饰条
+    // 底部蓝色装饰线
     ctx.fillStyle = '#1890ff'
     ctx.fillRect(0, 680, 800, 4)
 
-    // 绘制左上角装饰
-    ctx.fillStyle = '#1890ff'
+    // 左上角装饰
     ctx.fillRect(0, 0, 4, 100)
     ctx.fillRect(0, 0, 100, 4)
 
-    // 绘制右下角装饰
+    // 右下角装饰
     ctx.fillRect(796, 700, 4, 100)
     ctx.fillRect(700, 796, 100, 4)
 
-    // 绘制圆形装饰
+    // 圆形装饰
     ctx.beginPath()
     ctx.arc(40, 40, 15, 0, Math.PI * 2)
     ctx.fillStyle = 'rgba(24, 144, 255, 0.1)'
@@ -156,99 +149,64 @@ function drawBottomDecorations(ctx: CanvasRenderingContext2D, template: ImageTem
     ctx.fillStyle = 'rgba(24, 144, 255, 0.08)'
     ctx.fill()
   }
+
+  // 促销风角标
+  if (layout.badge) {
+    drawBadge(ctx, layout.badge)
+  }
 }
 
 /**
- * 绘制文字（包含文字背景）
+ * 绘制文字
  */
 function drawText(
   ctx: CanvasRenderingContext2D,
   product: Product,
   template: ImageTemplate
 ) {
-  const { textStyle, id } = template.layout
+  const { textStyle } = template.layout
+  const id = template.id
 
-  // 为简约风模板绘制文字背景
+  console.log('绘制文字 - 模板:', id)
+  console.log('商品:', product.name)
+
+  // 简约风：绘制文字背景（先绘制，再绘制文字）
   if (id === 'minimal') {
-    // 先绘制文字背景区域
-    ctx.save()
+    console.log('绘制简约风文字背景')
     ctx.fillStyle = 'rgba(255, 255, 255, 0.95)'
-    ctx.shadowColor = 'rgba(0, 0, 0, 0.1)'
-    ctx.shadowBlur = 10
-    ctx.shadowOffsetY = 2
-    roundRect(ctx, 50, 690, 700, 70, 8)
+    roundRect(ctx, 50, 580, 700, 90, 8) // 调整背景框位置，覆盖文字区域
     ctx.fill()
-    ctx.restore()
   }
 
-  // 重置绘图状态
-  ctx.save()
+  // 绘制标题
+  console.log('标题坐标:', textStyle.title.y)
+  console.log('标题颜色:', textStyle.title.color)
+  console.log('标题字体:', textStyle.title.font)
 
-  // 绘制标题（单行）
   ctx.font = textStyle.title.font
   ctx.fillStyle = textStyle.title.color
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
 
   const titleText = generateTitleText(product)
+  console.log('标题文本:', titleText)
 
-  // 简化：标题只显示一行，超过则截断
   const truncatedTitle = truncateText(ctx, titleText, 700)
+  console.log('截断后标题:', truncatedTitle)
+
   ctx.fillText(truncatedTitle, 400, textStyle.title.y)
+  console.log('标题绘制完成')
 
   // 绘制副标题
   if (textStyle.subtitle) {
+    console.log('副标题坐标:', textStyle.subtitle.y)
     ctx.font = textStyle.subtitle.font
     ctx.fillStyle = textStyle.subtitle.color
     const subtitleText = generateSubtitleText(product)
+    console.log('副标题文本:', subtitleText)
     const truncatedSubtitle = truncateText(ctx, subtitleText, 700)
     ctx.fillText(truncatedSubtitle, 400, textStyle.subtitle.y)
-  }
-
-  ctx.restore()
-}
-
-/**
- * 截断文本（超过宽度显示省略号）
- */
-function truncateText(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  maxWidth: number
-): string {
-  let truncated = text
-  const metrics = ctx.measureText(truncated)
-
-  if (metrics.width <= maxWidth) {
-    return truncated
-  }
-
-  // 逐步删除字符直到符合宽度
-  while (ctx.measureText(truncated + '...').width > maxWidth && truncated.length > 0) {
-    truncated = truncated.slice(0, -1)
-  }
-
-  return truncated + '...'
-}
-
-/**
- * 绘制顶层装饰元素（在文字之后）
- */
-function drawTopDecorations(
-  ctx: CanvasRenderingContext2D,
-  template: ImageTemplate,
-  product: Product
-) {
-  const { layout } = template
-
-  // 绘制促销角标（确保不被遮挡）
-  if (layout.badge) {
-    drawBadge(ctx, layout.badge)
-  }
-
-  // 绘制价格标签
-  if (layout.priceTag) {
-    drawPriceTag(ctx, layout.priceTag, product)
+    console.log('副标题绘制完成')
   }
 }
 
@@ -284,20 +242,16 @@ function drawBadge(
   badge: { x: number; y: number; text: string; style: string }
 ) {
   ctx.save()
-
-  // 绘制星形角标
   const { x, y, text } = badge
 
   ctx.translate(x, y)
-  ctx.rotate((Math.PI / 180) * 15) // 旋转15度
+  ctx.rotate((Math.PI / 180) * 15)
 
-  // 背景
   ctx.fillStyle = '#FF4D4F'
   ctx.beginPath()
   drawStar(ctx, 0, 0, 5, 60, 30)
   ctx.fill()
 
-  // 文字
   ctx.fillStyle = '#FFFFFF'
   ctx.font = 'bold 16px "Microsoft YaHei", sans-serif'
   ctx.textAlign = 'center'
@@ -342,15 +296,23 @@ function drawStar(
 }
 
 /**
- * 绘制价格标签
+ * 截断文本
  */
-function drawPriceTag(
+function truncateText(
   ctx: CanvasRenderingContext2D,
-  priceTag: { x: number; y: number; style: string; size?: string },
-  product: Product
-) {
-  // 简化版本，暂不实现价格标签
-  // 可以根据 product 中的价格信息绘制
+  text: string,
+  maxWidth: number
+): string {
+  if (ctx.measureText(text).width <= maxWidth) {
+    return text
+  }
+
+  let truncated = text
+  while (ctx.measureText(truncated + '...').width > maxWidth && truncated.length > 0) {
+    truncated = truncated.slice(0, -1)
+  }
+
+  return truncated + '...'
 }
 
 /**
@@ -358,11 +320,9 @@ function drawPriceTag(
  */
 function generateTitleText(product: Product): string {
   const parts = [product.name]
-
   if (product.brand) {
     parts.push(product.brand)
   }
-
   return parts.join(' ')
 }
 
@@ -371,14 +331,12 @@ function generateTitleText(product: Product): string {
  */
 function generateSubtitleText(product: Product): string {
   const parts: string[] = []
-
   if (product.material) {
     parts.push(product.material)
   }
   if (product.color) {
     parts.push(product.color)
   }
-
   return parts.join(' | ')
 }
 
@@ -390,7 +348,6 @@ export async function composeImages(
   templateIds: string[]
 ): Promise<{ templateId: string; image: string }[]> {
   const results = []
-
   for (const templateId of templateIds) {
     try {
       const image = await composeImage(product, templateId)
@@ -399,6 +356,5 @@ export async function composeImages(
       console.error(`模板 ${templateId} 生成失败:`, error)
     }
   }
-
   return results
 }

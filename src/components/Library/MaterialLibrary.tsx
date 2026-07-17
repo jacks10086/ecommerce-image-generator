@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Modal, Tabs, List, Card, Tag, Button, Input, Empty, Image, Space, Popconfirm } from 'antd'
+import { Modal, Tabs, List, Card, Tag, Button, Input, Empty, Image, Popconfirm } from 'antd'
 import { DeleteOutlined, SearchOutlined, DownloadOutlined } from '@ant-design/icons'
-import { useLibraryStore, generateMaterialId } from '../../stores/libraryStore'
+import { useLibraryStore } from '../../stores/libraryStore'
 import { useProductStore } from '../../stores/productStore'
 import type { Material, Product } from '../../types'
 import './MaterialLibrary.css'
@@ -14,7 +14,6 @@ interface MaterialLibraryProps {
 export default function MaterialLibrary({ visible, onClose }: MaterialLibraryProps) {
   const [searchKeyword, setSearchKeyword] = useState('')
   const materials = useLibraryStore((state) => state.materials)
-  const addMaterial = useLibraryStore((state) => state.addMaterial)
   const deleteMaterial = useLibraryStore((state) => state.deleteMaterial)
   const searchMaterials = useLibraryStore((state) => state.searchMaterials)
   const addProduct = useProductStore((state) => state.addProduct)
